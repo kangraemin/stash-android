@@ -22,6 +22,7 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         buildConfigField("String", "SUMMARIZE_API_URL", "\"https://stash-api.vercel.app/api/summarize\"")
+        buildConfigField("String", "REVENUECAT_API_KEY", "\"${findProperty("REVENUECAT_API_KEY") ?: "placeholder_key"}\"")
     }
 
     buildTypes {
@@ -93,6 +94,9 @@ dependencies {
 
     // OkHttp
     implementation(libs.okhttp)
+
+    // RevenueCat
+    implementation(libs.revenuecat.purchases)
 
     // Coil
     implementation(libs.coil.compose)

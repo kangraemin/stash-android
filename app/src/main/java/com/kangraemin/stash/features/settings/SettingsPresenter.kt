@@ -9,6 +9,7 @@ import androidx.compose.runtime.setValue
 import com.kangraemin.stash.domain.model.ThemeMode
 import com.kangraemin.stash.domain.repository.ContentRepository
 import com.kangraemin.stash.domain.repository.PreferencesRepository
+import com.kangraemin.stash.features.premium.PremiumScreen
 import com.slack.circuit.codegen.annotations.CircuitInject
 import com.slack.circuit.runtime.Navigator
 import com.slack.circuit.runtime.presenter.Presenter
@@ -56,6 +57,9 @@ class SettingsPresenter @AssistedInject constructor(
                     scope.launch {
                         preferencesRepository.setThemeMode(event.mode)
                     }
+                }
+                is SettingsScreen.Event.OnPremiumClicked -> {
+                    navigator.goTo(PremiumScreen)
                 }
                 is SettingsScreen.Event.OnDeleteAllClicked -> {
                     showDeleteAllDialog = true

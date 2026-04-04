@@ -20,6 +20,7 @@ workmanager = "2.9.1"
 hiltWork = "1.2.0"
 browser = "1.8.0"
 okhttp = "4.12.0"
+revenuecat = "8.12.1"
 datastore = "1.1.1"
 androidJunit5 = "1.11.2.0"
 
@@ -61,6 +62,9 @@ coil-compose = { group = "io.coil-kt", name = "coil-compose", version.ref = "coi
 
 # OkHttp
 okhttp = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp" }
+
+# RevenueCat
+revenuecat-purchases = { group = "com.revenuecat.purchases", name = "purchases", version.ref = "revenuecat" }
 
 # ONNX Runtime
 onnxruntime-android = { group = "com.microsoft.onnxruntime", name = "onnxruntime-android", version.ref = "onnxruntime" }

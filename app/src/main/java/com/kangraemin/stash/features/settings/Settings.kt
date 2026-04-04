@@ -58,6 +58,12 @@ fun Settings(state: SettingsScreen.State, modifier: Modifier = Modifier) {
                 .padding(padding)
                 .padding(horizontal = 16.dp),
         ) {
+            PremiumSection(
+                onPremiumClicked = { state.eventSink(SettingsScreen.Event.OnPremiumClicked) },
+            )
+
+            Spacer(modifier = Modifier.height(24.dp))
+
             ThemeModeSection(
                 currentMode = state.themeMode,
                 onModeSelected = { state.eventSink(SettingsScreen.Event.OnThemeModeChanged(it)) },
@@ -79,6 +85,29 @@ fun Settings(state: SettingsScreen.State, modifier: Modifier = Modifier) {
         DeleteAllConfirmDialog(
             onConfirm = { state.eventSink(SettingsScreen.Event.OnDeleteAllConfirmed) },
             onDismiss = { state.eventSink(SettingsScreen.Event.OnDeleteAllDismissed) },
+        )
+    }
+}
+
+@Composable
+private fun PremiumSection(
+    onPremiumClicked: () -> Unit,
+) {
+    Text(
+        text = "구독",
+        style = MaterialTheme.typography.titleMedium,
+        modifier = Modifier.padding(vertical = 8.dp).semantics { heading() },
+    )
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onPremiumClicked)
+            .padding(vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = "프리미엄",
+            style = MaterialTheme.typography.bodyLarge,
         )
     }
 }

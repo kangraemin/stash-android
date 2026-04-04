@@ -19,6 +19,7 @@ data object SettingsScreen : Screen, Parcelable {
 
     sealed interface Event {
         data class OnThemeModeChanged(val mode: ThemeMode) : Event
+        data object OnPremiumClicked : Event
         data object OnDeleteAllClicked : Event
         data object OnDeleteAllConfirmed : Event
         data object OnDeleteAllDismissed : Event

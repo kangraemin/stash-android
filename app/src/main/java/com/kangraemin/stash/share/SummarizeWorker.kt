@@ -5,6 +5,7 @@ import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.kangraemin.stash.BuildConfig
+import com.kangraemin.stash.data.DeviceIdManager
 import com.kangraemin.stash.domain.model.ShortsCategory
 import com.kangraemin.stash.domain.repository.ContentRepository
 import com.kangraemin.stash.domain.repository.UsageLimitRepository
@@ -67,8 +68,11 @@ class SummarizeWorker @AssistedInject constructor(
                 put("lang", "ko")
             }
 
+            val deviceId = DeviceIdManager.getDeviceId(applicationContext)
+
             val request = Request.Builder()
                 .url(BuildConfig.SUMMARIZE_API_URL)
+                .header("x-device-id", deviceId)
                 .post(body.toString().toRequestBody(JSON_MEDIA_TYPE))
                 .build()
 
