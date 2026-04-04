@@ -19,6 +19,7 @@ coroutinesTest = "1.8.1"
 workmanager = "2.9.1"
 hiltWork = "1.2.0"
 browser = "1.8.0"
+okhttp = "4.12.0"
 datastore = "1.1.1"
 androidJunit5 = "1.11.2.0"
 
@@ -57,6 +58,9 @@ room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "room" }
 
 # Coil
 coil-compose = { group = "io.coil-kt", name = "coil-compose", version.ref = "coil" }
+
+# OkHttp
+okhttp = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp" }
 
 # ONNX Runtime
 onnxruntime-android = { group = "com.microsoft.onnxruntime", name = "onnxruntime-android", version.ref = "onnxruntime" }

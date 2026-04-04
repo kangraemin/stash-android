@@ -10,7 +10,11 @@ class UsageLimitRepositoryImpl @Inject constructor(
     private val prefs: SharedPreferences,
 ) : UsageLimitRepository {
 
+    override val isPremium: Boolean
+        get() = prefs.getBoolean(KEY_PREMIUM, false)
+
     override fun canSummarizeToday(): Boolean {
+        if (isPremium) return true
         return getTodayCount() < DAILY_LIMIT
     }
 
@@ -44,6 +48,7 @@ class UsageLimitRepositoryImpl @Inject constructor(
     companion object {
         private const val KEY_DATE = "summarize_date"
         private const val KEY_COUNT = "summarize_count"
-        private const val DAILY_LIMIT = 5
+        private const val KEY_PREMIUM = "is_premium"
+        private const val DAILY_LIMIT = 3
     }
 }

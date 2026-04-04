@@ -7,8 +7,9 @@ import androidx.work.WorkerParameters
 import com.kangraemin.stash.domain.repository.ContentRepository
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
-import java.net.HttpURLConnection
-import java.net.URL
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import java.util.concurrent.TimeUnit
 
 @HiltWorker
 class MetadataWorker @AssistedInject constructor(
@@ -16,6 +17,11 @@ class MetadataWorker @AssistedInject constructor(
     @Assisted workerParams: WorkerParameters,
     private val contentRepository: ContentRepository,
 ) : CoroutineWorker(appContext, workerParams) {
+
+    private val client = OkHttpClient.Builder()
+        .connectTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
+        .readTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
+        .build()
 
     override suspend fun doWork(): Result {
         val contentId = inputData.getString(KEY_CONTENT_ID) ?: return Result.failure()
@@ -36,23 +42,16 @@ class MetadataWorker @AssistedInject constructor(
 
     private fun fetchOgMetadata(url: String): OgMetadata? {
         return runCatching {
-            val connection = URL(url).openConnection() as HttpURLConnection
-            connection.connectTimeout = TIMEOUT_MS
-            connection.readTimeout = TIMEOUT_MS
-            connection.setRequestProperty("User-Agent", USER_AGENT)
+            val request = Request.Builder()
+                .url(url)
+                .header("User-Agent", USER_AGENT)
+                .build()
 
-            val html = connection.inputStream.bufferedReader().use { reader ->
-                val buffer = StringBuilder()
-                val charArray = CharArray(READ_BUFFER_SIZE)
-                var totalRead = 0
-                var read: Int
-                while (reader.read(charArray).also { read = it } != -1 && totalRead < MAX_READ_SIZE) {
-                    buffer.append(charArray, 0, read)
-                    totalRead += read
-                }
-                buffer.toString()
-            }
-            connection.disconnect()
+            val html = client.newCall(request).execute().use { response ->
+                if (!response.isSuccessful) return@runCatching null
+                response.body?.string()
+            } ?: return@runCatching null
+
             parseOgTags(html)
         }.getOrNull()
     }
@@ -93,9 +92,7 @@ class MetadataWorker @AssistedInject constructor(
 
     companion object {
         const val KEY_CONTENT_ID = "content_id"
-        private const val TIMEOUT_MS = 10_000
-        private const val READ_BUFFER_SIZE = 8192
-        private const val MAX_READ_SIZE = 100_000
+        private const val TIMEOUT_SECONDS = 10L
         private const val USER_AGENT = "Mozilla/5.0 (Linux; Android) AppleWebKit/537.36"
     }
 }

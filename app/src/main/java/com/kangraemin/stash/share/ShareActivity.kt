@@ -53,17 +53,6 @@ class ShareActivity : ComponentActivity() {
         )
 
         lifecycleScope.launch {
-            val count = contentRepository.getCount()
-            if (count >= MAX_SAVED_CONTENTS) {
-                Toast.makeText(
-                    this@ShareActivity,
-                    "저장 한도($MAX_SAVED_CONTENTS 건)를 초과했습니다",
-                    Toast.LENGTH_LONG,
-                ).show()
-                finish()
-                return@launch
-            }
-
             contentRepository.save(content)
             enqueueProcessingChain(content.id)
             Toast.makeText(this@ShareActivity, "저장 완료! 요약 중...", Toast.LENGTH_SHORT).show()
@@ -105,7 +94,4 @@ class ShareActivity : ComponentActivity() {
         return intent.getStringExtra(Intent.EXTRA_TEXT)?.takeIf { it.isNotBlank() }
     }
 
-    companion object {
-        private const val MAX_SAVED_CONTENTS = 100
-    }
 }

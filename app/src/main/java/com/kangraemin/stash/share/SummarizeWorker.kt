@@ -4,14 +4,18 @@ import android.content.Context
 import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
+import com.kangraemin.stash.BuildConfig
 import com.kangraemin.stash.domain.model.ShortsCategory
 import com.kangraemin.stash.domain.repository.ContentRepository
 import com.kangraemin.stash.domain.repository.UsageLimitRepository
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONObject
-import java.net.HttpURLConnection
-import java.net.URL
+import java.util.concurrent.TimeUnit
 
 @HiltWorker
 class SummarizeWorker @AssistedInject constructor(
@@ -20,6 +24,11 @@ class SummarizeWorker @AssistedInject constructor(
     private val contentRepository: ContentRepository,
     private val usageLimitRepository: UsageLimitRepository,
 ) : CoroutineWorker(appContext, workerParams) {
+
+    private val client = OkHttpClient.Builder()
+        .connectTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
+        .readTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
+        .build()
 
     override suspend fun doWork(): Result {
         val contentId = inputData.getString(KEY_CONTENT_ID) ?: return Result.failure()
@@ -35,9 +44,7 @@ class SummarizeWorker @AssistedInject constructor(
             return Result.success()
         }
 
-        val truncatedText = content.transcript.take(MAX_TRANSCRIPT_LENGTH)
-
-        val result = callSummarizeApi(truncatedText)
+        val result = callSummarizeApi(content.transcript)
         if (result != null) {
             usageLimitRepository.incrementSummarizeCount()
             contentRepository.update(
@@ -55,34 +62,25 @@ class SummarizeWorker @AssistedInject constructor(
 
     private fun callSummarizeApi(text: String): SummarizeResult? {
         return runCatching {
-            val connection = URL(API_URL).openConnection() as HttpURLConnection
-            connection.requestMethod = "POST"
-            connection.connectTimeout = TIMEOUT_MS
-            connection.readTimeout = TIMEOUT_MS
-            connection.setRequestProperty("Content-Type", "application/json; charset=utf-8")
-            connection.doOutput = true
-
             val body = JSONObject().apply {
                 put("text", text)
                 put("lang", "ko")
             }
 
-            connection.outputStream.bufferedWriter().use { it.write(body.toString()) }
+            val request = Request.Builder()
+                .url(BuildConfig.SUMMARIZE_API_URL)
+                .post(body.toString().toRequestBody(JSON_MEDIA_TYPE))
+                .build()
 
-            val responseCode = connection.responseCode
-            if (responseCode != HttpURLConnection.HTTP_OK) {
-                connection.disconnect()
-                return@runCatching null
+            client.newCall(request).execute().use { response ->
+                if (!response.isSuccessful) return@use null
+                val responseBody = response.body?.string() ?: return@use null
+                val json = JSONObject(responseBody)
+                SummarizeResult(
+                    summary = json.optString("summary", ""),
+                    category = json.optString("category", ShortsCategory.OTHER.name),
+                )
             }
-
-            val response = connection.inputStream.bufferedReader().readText()
-            connection.disconnect()
-
-            val json = JSONObject(response)
-            SummarizeResult(
-                summary = json.optString("summary", ""),
-                category = json.optString("category", ShortsCategory.OTHER.name),
-            )
         }.getOrNull()
     }
 
@@ -93,8 +91,7 @@ class SummarizeWorker @AssistedInject constructor(
 
     companion object {
         const val KEY_CONTENT_ID = "content_id"
-        private const val API_URL = "https://stash-api.vercel.app/api/summarize"
-        private const val TIMEOUT_MS = 30_000
-        private const val MAX_TRANSCRIPT_LENGTH = 3_000
+        private const val TIMEOUT_SECONDS = 30L
+        private val JSON_MEDIA_TYPE = "application/json; charset=utf-8".toMediaType()
     }
 }

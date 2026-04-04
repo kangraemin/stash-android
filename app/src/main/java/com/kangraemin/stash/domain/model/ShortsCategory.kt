@@ -6,6 +6,7 @@ enum class ShortsCategory(val displayName: String) {
     TIPS("꿀팁"),
     PRODUCT("제품"),
     TRAVEL("여행"),
+    MUSIC("음악"),
     OTHER("기타"),
     ;
 

@@ -7,8 +7,9 @@ import androidx.work.WorkerParameters
 import com.kangraemin.stash.domain.repository.ContentRepository
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
-import java.net.HttpURLConnection
-import java.net.URL
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import java.util.concurrent.TimeUnit
 
 @HiltWorker
 class TranscriptWorker @AssistedInject constructor(
@@ -17,13 +18,19 @@ class TranscriptWorker @AssistedInject constructor(
     private val contentRepository: ContentRepository,
 ) : CoroutineWorker(appContext, workerParams) {
 
+    private val client = OkHttpClient.Builder()
+        .connectTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
+        .readTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
+        .build()
+
     override suspend fun doWork(): Result {
         val contentId = inputData.getString(KEY_CONTENT_ID) ?: return Result.failure()
         val content = contentRepository.getById(contentId) ?: return Result.failure()
 
         val transcript = extractTranscript(content.url)
         if (transcript != null) {
-            contentRepository.update(content.copy(transcript = transcript))
+            val truncated = transcript.take(MAX_TRANSCRIPT_LENGTH)
+            contentRepository.update(content.copy(transcript = truncated))
         }
 
         return Result.success()
@@ -39,26 +46,15 @@ class TranscriptWorker @AssistedInject constructor(
     }
 
     private fun fetchHtml(url: String): String? {
-        val connection = URL(url).openConnection() as HttpURLConnection
-        connection.connectTimeout = TIMEOUT_MS
-        connection.readTimeout = TIMEOUT_MS
-        connection.setRequestProperty("User-Agent", USER_AGENT)
-        connection.setRequestProperty("Accept-Language", "ko-KR,ko;q=0.9,en;q=0.8")
+        val request = Request.Builder()
+            .url(url)
+            .header("User-Agent", USER_AGENT)
+            .header("Accept-Language", "ko-KR,ko;q=0.9,en;q=0.8")
+            .build()
 
-        return try {
-            connection.inputStream.bufferedReader().use { reader ->
-                val buffer = StringBuilder()
-                val charArray = CharArray(READ_BUFFER_SIZE)
-                var totalRead = 0
-                var read: Int
-                while (reader.read(charArray).also { read = it } != -1 && totalRead < MAX_READ_SIZE) {
-                    buffer.append(charArray, 0, read)
-                    totalRead += read
-                }
-                buffer.toString()
-            }
-        } finally {
-            connection.disconnect()
+        return client.newCall(request).execute().use { response ->
+            if (!response.isSuccessful) return@use null
+            response.body?.string()
         }
     }
 
@@ -104,17 +100,15 @@ class TranscriptWorker @AssistedInject constructor(
     private fun fetchCaptionText(captionUrl: String): String? {
         val urlWithFormat = if ("fmt=" in captionUrl) captionUrl else "$captionUrl&fmt=json3"
 
-        val connection = URL(urlWithFormat).openConnection() as HttpURLConnection
-        connection.connectTimeout = TIMEOUT_MS
-        connection.readTimeout = TIMEOUT_MS
-        connection.setRequestProperty("User-Agent", USER_AGENT)
+        val request = Request.Builder()
+            .url(urlWithFormat)
+            .header("User-Agent", USER_AGENT)
+            .build()
 
-        return try {
-            val response = connection.inputStream.bufferedReader().readText()
-            parseTranscriptFromJson3(response)
-                ?: parseTranscriptFromXml(response)
-        } finally {
-            connection.disconnect()
+        return client.newCall(request).execute().use { response ->
+            if (!response.isSuccessful) return@use null
+            val body = response.body?.string() ?: return@use null
+            parseTranscriptFromJson3(body) ?: parseTranscriptFromXml(body)
         }
     }
 
@@ -160,9 +154,8 @@ class TranscriptWorker @AssistedInject constructor(
 
     companion object {
         const val KEY_CONTENT_ID = "content_id"
-        private const val TIMEOUT_MS = 15_000
-        private const val READ_BUFFER_SIZE = 8192
-        private const val MAX_READ_SIZE = 500_000
+        private const val TIMEOUT_SECONDS = 15L
+        private const val MAX_TRANSCRIPT_LENGTH = 3_000
         private const val USER_AGENT =
             "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36"
     }

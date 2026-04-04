@@ -166,33 +166,13 @@ private fun DetailContent(
                 Spacer(modifier = Modifier.height(16.dp))
             }
 
-            content.transcript?.let { transcript ->
-                Text(
-                    text = "전체 자막",
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                Surface(
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    shape = MaterialTheme.shapes.medium,
-                ) {
-                    Text(
-                        text = transcript,
-                        style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier.padding(12.dp),
-                    )
-                }
-                Spacer(modifier = Modifier.height(16.dp))
-            }
-
             Spacer(modifier = Modifier.height(8.dp))
 
             Button(
                 onClick = onOpenClicked,
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Text("원본 영상 보기")
+                Text("다시 보기")
             }
 
             Spacer(modifier = Modifier.height(8.dp))
@@ -223,7 +203,6 @@ private fun DetailPreview() {
                     createdAt = Instant.now(),
                     summary = "올리브오일과 마늘만으로 만드는 10분 파스타 레시피",
                     category = ShortsCategory.FOOD.name,
-                    transcript = "안녕하세요 오늘은 초간단 파스타를 만들어 볼 거예요...",
                 ),
             ),
         )
