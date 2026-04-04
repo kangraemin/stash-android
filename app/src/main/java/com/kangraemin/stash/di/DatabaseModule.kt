@@ -20,7 +20,7 @@ object DatabaseModule {
             app,
             StashDatabase::class.java,
             "stash.db",
-        ).addMigrations(StashDatabase.MIGRATION_1_2).build()
+        ).addMigrations(StashDatabase.MIGRATION_1_2, StashDatabase.MIGRATION_2_3).build()
     }
 
     @Provides

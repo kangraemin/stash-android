@@ -11,16 +11,21 @@ data class SavedContent(
     val description: String? = null,
     val createdAt: Instant,
     val embedding: List<Float>? = null,
+    val summary: String? = null,
+    val category: String? = null,
+    val transcript: String? = null,
 ) {
     companion object {
         val mock get() = SavedContent(
             id = "test-id",
-            title = "테스트 콘텐츠",
-            url = "https://example.com",
-            contentType = ContentType.WEB,
+            title = "테스트 쇼츠 요약",
+            url = "https://youtube.com/shorts/abc123",
+            contentType = ContentType.YOUTUBE,
             thumbnailUrl = null,
             description = null,
             createdAt = Instant.now(),
+            summary = "맛있는 파스타 만드는 법을 알려주는 쇼츠",
+            category = ShortsCategory.FOOD.name,
         )
     }
 }

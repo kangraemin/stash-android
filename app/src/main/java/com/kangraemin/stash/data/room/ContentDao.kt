@@ -31,7 +31,14 @@ interface ContentDao {
         "SELECT * FROM saved_contents WHERE title LIKE '%' || :query || '%' " +
             "OR description LIKE '%' || :query || '%' " +
             "OR url LIKE '%' || :query || '%' " +
+            "OR summary LIKE '%' || :query || '%' " +
             "ORDER BY createdAt DESC"
     )
     fun searchByKeyword(query: String): Flow<List<ContentEntity>>
+
+    @Query("SELECT * FROM saved_contents WHERE category = :category ORDER BY createdAt DESC")
+    fun getByCategory(category: String): Flow<List<ContentEntity>>
+
+    @Query("SELECT COUNT(*) FROM saved_contents")
+    suspend fun getCount(): Int
 }

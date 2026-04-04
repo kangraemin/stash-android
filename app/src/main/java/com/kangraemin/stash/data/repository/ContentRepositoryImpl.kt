@@ -44,4 +44,14 @@ class ContentRepositoryImpl @Inject constructor(
             entities.map { it.toDomain() }
         }
     }
+
+    override fun getByCategory(category: String): Flow<List<SavedContent>> {
+        return contentDao.getByCategory(category).map { entities ->
+            entities.map { it.toDomain() }
+        }
+    }
+
+    override suspend fun getCount(): Int {
+        return contentDao.getCount()
+    }
 }

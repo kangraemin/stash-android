@@ -51,8 +51,19 @@ class FakeContentRepository(
             contents.filter { content ->
                 content.title.contains(query, ignoreCase = true) ||
                     (content.description?.contains(query, ignoreCase = true) == true) ||
-                    content.url.contains(query, ignoreCase = true)
+                    content.url.contains(query, ignoreCase = true) ||
+                    (content.summary?.contains(query, ignoreCase = true) == true)
             }
         }
+    }
+
+    override fun getByCategory(category: String): Flow<List<SavedContent>> {
+        return _contents.map { contents ->
+            contents.filter { it.category == category }
+        }
+    }
+
+    override suspend fun getCount(): Int {
+        return _contents.value.size
     }
 }

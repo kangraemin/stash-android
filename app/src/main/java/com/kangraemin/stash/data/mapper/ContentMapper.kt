@@ -14,6 +14,9 @@ fun ContentEntity.toDomain(): SavedContent = SavedContent(
     description = description,
     createdAt = Instant.ofEpochMilli(createdAt),
     embedding = embedding?.toFloatList(),
+    summary = summary,
+    category = category,
+    transcript = transcript,
 )
 
 fun SavedContent.toEntity(): ContentEntity = ContentEntity(
@@ -25,6 +28,9 @@ fun SavedContent.toEntity(): ContentEntity = ContentEntity(
     description = description,
     createdAt = createdAt.toEpochMilli(),
     embedding = embedding?.toJsonString(),
+    summary = summary,
+    category = category,
+    transcript = transcript,
 )
 
 fun String.toFloatList(): List<Float> =

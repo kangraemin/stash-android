@@ -2,7 +2,6 @@ package com.kangraemin.stash.features.home
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -30,8 +29,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.kangraemin.stash.domain.model.ContentType
 import com.kangraemin.stash.domain.model.SavedContent
+import com.kangraemin.stash.domain.model.ShortsCategory
 import com.kangraemin.stash.features.common.EmptyStateView
 import com.kangraemin.stash.features.common.ErrorStateView
 import com.kangraemin.stash.ui.theme.StashTheme
@@ -63,9 +62,9 @@ fun Home(state: HomeScreen.State, modifier: Modifier = Modifier) {
             SearchBar(
                 onClick = { state.eventSink(HomeScreen.Event.OnSearchClicked) },
             )
-            FilterChips(
-                selected = state.selectedFilter,
-                onSelected = { state.eventSink(HomeScreen.Event.OnFilterSelected(it)) },
+            CategoryFilterChips(
+                selected = state.selectedCategory,
+                onSelected = { state.eventSink(HomeScreen.Event.OnCategorySelected(it)) },
             )
             if (state.error != null) {
                 ErrorStateView(message = state.error)
@@ -132,17 +131,13 @@ private fun HomePreview() {
             state = HomeScreen.State(
                 contents = listOf(
                     SavedContent.mock,
-                    SavedContent(
-                        id = "yt-1",
-                        title = "유튜브 영상 제목",
-                        url = "https://youtube.com/watch?v=123",
-                        contentType = ContentType.YOUTUBE,
-                        thumbnailUrl = null,
-                        description = null,
-                        createdAt = Instant.ofEpochMilli(1700000001000L),
+                    SavedContent.mock.copy(
+                        id = "yt-2",
+                        summary = "운동 전 스트레칭 꿀팁",
+                        category = ShortsCategory.FITNESS.name,
                     ),
                 ),
-                selectedFilter = null,
+                selectedCategory = null,
             ),
         )
     }
@@ -155,7 +150,7 @@ private fun HomeEmptyPreview() {
         Home(
             state = HomeScreen.State(
                 contents = emptyList(),
-                selectedFilter = null,
+                selectedCategory = null,
             ),
         )
     }
@@ -168,7 +163,7 @@ private fun HomeFilteredPreview() {
         Home(
             state = HomeScreen.State(
                 contents = listOf(SavedContent.mock),
-                selectedFilter = ContentType.WEB,
+                selectedCategory = ShortsCategory.FOOD.name,
             ),
         )
     }

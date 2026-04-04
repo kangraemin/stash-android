@@ -33,6 +33,12 @@ class ShareActivity : ComponentActivity() {
             return
         }
 
+        if (!isYouTubeShorts(url)) {
+            Toast.makeText(this, "현재 숏폼만 지원합니다. 롱폼은 추후 지원 예정!", Toast.LENGTH_LONG).show()
+            finish()
+            return
+        }
+
         saveContent(url)
     }
 
@@ -47,29 +53,59 @@ class ShareActivity : ComponentActivity() {
         )
 
         lifecycleScope.launch {
+            val count = contentRepository.getCount()
+            if (count >= MAX_SAVED_CONTENTS) {
+                Toast.makeText(
+                    this@ShareActivity,
+                    "저장 한도($MAX_SAVED_CONTENTS 건)를 초과했습니다",
+                    Toast.LENGTH_LONG,
+                ).show()
+                finish()
+                return@launch
+            }
+
             contentRepository.save(content)
-            enqueueMetadataExtraction(content.id)
-            Toast.makeText(this@ShareActivity, "저장 완료", Toast.LENGTH_SHORT).show()
+            enqueueProcessingChain(content.id)
+            Toast.makeText(this@ShareActivity, "저장 완료! 요약 중...", Toast.LENGTH_SHORT).show()
             finish()
         }
     }
 
-    private fun enqueueMetadataExtraction(contentId: String) {
+    private fun enqueueProcessingChain(contentId: String) {
+        val inputData = workDataOf(MetadataWorker.KEY_CONTENT_ID to contentId)
+
         val metadataRequest = OneTimeWorkRequestBuilder<MetadataWorker>()
-            .setInputData(workDataOf(MetadataWorker.KEY_CONTENT_ID to contentId))
+            .setInputData(inputData)
+            .build()
+        val transcriptRequest = OneTimeWorkRequestBuilder<TranscriptWorker>()
+            .setInputData(inputData)
+            .build()
+        val summarizeRequest = OneTimeWorkRequestBuilder<SummarizeWorker>()
+            .setInputData(inputData)
             .build()
         val embeddingRequest = OneTimeWorkRequestBuilder<EmbeddingWorker>()
-            .setInputData(workDataOf(EmbeddingWorker.KEY_CONTENT_ID to contentId))
+            .setInputData(inputData)
             .build()
+
         WorkManager.getInstance(this)
             .beginWith(metadataRequest)
+            .then(transcriptRequest)
+            .then(summarizeRequest)
             .then(embeddingRequest)
             .enqueue()
+    }
+
+    private fun isYouTubeShorts(url: String): Boolean {
+        return url.contains("/shorts/")
     }
 
     private fun extractUrl(): String? {
         if (intent?.action != Intent.ACTION_SEND) return null
         if (intent.type != "text/plain") return null
         return intent.getStringExtra(Intent.EXTRA_TEXT)?.takeIf { it.isNotBlank() }
+    }
+
+    companion object {
+        private const val MAX_SAVED_CONTENTS = 100
     }
 }

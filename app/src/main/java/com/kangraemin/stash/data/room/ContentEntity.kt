@@ -14,4 +14,7 @@ data class ContentEntity(
     val description: String?,
     val createdAt: Long,
     val embedding: String? = null,
+    val summary: String? = null,
+    val category: String? = null,
+    val transcript: String? = null,
 )

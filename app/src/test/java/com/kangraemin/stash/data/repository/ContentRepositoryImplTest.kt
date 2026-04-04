@@ -183,8 +183,19 @@ private class FakeContentDao : ContentDao {
             list.filter { entity ->
                 entity.title.contains(query, ignoreCase = true) ||
                     (entity.description?.contains(query, ignoreCase = true) == true) ||
-                    entity.url.contains(query, ignoreCase = true)
+                    entity.url.contains(query, ignoreCase = true) ||
+                    (entity.summary?.contains(query, ignoreCase = true) == true)
             }.sortedByDescending { it.createdAt }
         }
+    }
+
+    override fun getByCategory(category: String): Flow<List<ContentEntity>> {
+        return entities.map { list ->
+            list.filter { it.category == category }.sortedByDescending { it.createdAt }
+        }
+    }
+
+    override suspend fun getCount(): Int {
+        return entities.value.size
     }
 }

@@ -5,6 +5,7 @@ import app.cash.molecule.moleculeFlow
 import app.cash.turbine.test
 import com.kangraemin.stash.domain.model.ContentType
 import com.kangraemin.stash.domain.model.SavedContent
+import com.kangraemin.stash.domain.model.ShortsCategory
 import com.kangraemin.stash.domain.repository.FakeContentRepository
 import com.slack.circuit.runtime.Navigator
 import com.slack.circuit.runtime.screen.PopResult
@@ -38,27 +39,29 @@ class HomePresenterTest {
         override fun peekBackStack(): ImmutableList<Screen> = persistentListOf()
     }
 
-    private val webContent = SavedContent(
-        id = "web-1",
-        title = "웹 콘텐츠",
-        url = "https://example.com",
-        contentType = ContentType.WEB,
+    private val foodContent = SavedContent(
+        id = "food-1",
+        title = "맛집 쇼츠",
+        url = "https://youtube.com/shorts/abc",
+        contentType = ContentType.YOUTUBE,
         createdAt = Instant.ofEpochMilli(1700000000000L),
+        category = ShortsCategory.FOOD.name,
     )
 
-    private val youtubeContent = SavedContent(
-        id = "youtube-1",
-        title = "유튜브 콘텐츠",
-        url = "https://youtube.com/watch?v=123",
+    private val fitnessContent = SavedContent(
+        id = "fitness-1",
+        title = "운동 쇼츠",
+        url = "https://youtube.com/shorts/def",
         contentType = ContentType.YOUTUBE,
         createdAt = Instant.ofEpochMilli(1700000001000L),
+        category = ShortsCategory.FITNESS.name,
     )
 
     @Nested
     inner class `콘텐츠 로드` {
         @Test
         fun `콘텐츠 로드 시 목록에 표시된다`() = runTest {
-            val repository = FakeContentRepository(listOf(webContent, youtubeContent))
+            val repository = FakeContentRepository(listOf(foodContent, fitnessContent))
             val presenter = HomePresenter(navigator = fakeNavigator, contentRepository = repository)
 
             moleculeFlow(RecompositionMode.Immediate) {
@@ -104,43 +107,43 @@ class HomePresenterTest {
     }
 
     @Nested
-    inner class `필터링` {
+    inner class `카테고리 필터링` {
         @Test
-        fun `필터 선택 시 해당 타입만 표시된다`() = runTest {
-            val repository = FakeContentRepository(listOf(webContent, youtubeContent))
+        fun `카테고리 선택 시 해당 카테고리만 표시된다`() = runTest {
+            val repository = FakeContentRepository(listOf(foodContent, fitnessContent))
             val presenter = HomePresenter(navigator = fakeNavigator, contentRepository = repository)
 
             moleculeFlow(RecompositionMode.Immediate) {
                 presenter.present()
             }.test {
                 var state = expectMostRecentItem()
-                state.eventSink(HomeScreen.Event.OnFilterSelected(ContentType.WEB))
+                state.eventSink(HomeScreen.Event.OnCategorySelected(ShortsCategory.FOOD.name))
 
                 state = expectMostRecentItem()
                 assertEquals(1, state.contents.size)
-                assertEquals(ContentType.WEB, state.contents.first().contentType)
-                assertEquals(ContentType.WEB, state.selectedFilter)
+                assertEquals(ShortsCategory.FOOD.name, state.contents.first().category)
+                assertEquals(ShortsCategory.FOOD.name, state.selectedCategory)
                 cancelAndIgnoreRemainingEvents()
             }
         }
 
         @Test
-        fun `전체 필터 선택 시 모든 콘텐츠가 표시된다`() = runTest {
-            val repository = FakeContentRepository(listOf(webContent, youtubeContent))
+        fun `전체 선택 시 모든 콘텐츠가 표시된다`() = runTest {
+            val repository = FakeContentRepository(listOf(foodContent, fitnessContent))
             val presenter = HomePresenter(navigator = fakeNavigator, contentRepository = repository)
 
             moleculeFlow(RecompositionMode.Immediate) {
                 presenter.present()
             }.test {
                 var state = expectMostRecentItem()
-                state.eventSink(HomeScreen.Event.OnFilterSelected(ContentType.WEB))
+                state.eventSink(HomeScreen.Event.OnCategorySelected(ShortsCategory.FOOD.name))
                 state = expectMostRecentItem()
 
-                state.eventSink(HomeScreen.Event.OnFilterSelected(null))
+                state.eventSink(HomeScreen.Event.OnCategorySelected(null))
                 state = expectMostRecentItem()
 
                 assertEquals(2, state.contents.size)
-                assertNull(state.selectedFilter)
+                assertNull(state.selectedCategory)
                 cancelAndIgnoreRemainingEvents()
             }
         }

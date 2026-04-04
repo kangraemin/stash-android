@@ -21,6 +21,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -36,6 +37,7 @@ import coil.compose.AsyncImage
 import com.kangraemin.stash.domain.contentparsing.DeepLinkHandler
 import com.kangraemin.stash.domain.model.ContentType
 import com.kangraemin.stash.domain.model.SavedContent
+import com.kangraemin.stash.domain.model.ShortsCategory
 import com.kangraemin.stash.features.common.ErrorStateView
 import com.kangraemin.stash.features.common.LoadingStateView
 import com.kangraemin.stash.ui.theme.StashTheme
@@ -122,7 +124,7 @@ private fun DetailContent(
             contentDescription = content.title,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(200.dp),
+                .height(300.dp),
             contentScale = ContentScale.Crop,
         )
 
@@ -136,36 +138,61 @@ private fun DetailContent(
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            AssistChip(
-                onClick = {},
-                label = { Text(content.contentType.displayName()) },
-            )
-
-            content.description?.let { desc ->
-                Spacer(modifier = Modifier.height(12.dp))
-                Text(
-                    text = desc,
-                    style = MaterialTheme.typography.bodyMedium,
+            content.category?.let { category ->
+                AssistChip(
+                    onClick = {},
+                    label = { Text(ShortsCategory.fromName(category).displayName) },
                 )
+                Spacer(modifier = Modifier.height(8.dp))
+            }
+
+            content.summary?.let { summary ->
+                Text(
+                    text = "요약",
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Surface(
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    shape = MaterialTheme.shapes.medium,
+                ) {
+                    Text(
+                        text = summary,
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.padding(12.dp),
+                    )
+                }
+                Spacer(modifier = Modifier.height(16.dp))
+            }
+
+            content.transcript?.let { transcript ->
+                Text(
+                    text = "전체 자막",
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Surface(
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    shape = MaterialTheme.shapes.medium,
+                ) {
+                    Text(
+                        text = transcript,
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(12.dp),
+                    )
+                }
+                Spacer(modifier = Modifier.height(16.dp))
             }
 
             Spacer(modifier = Modifier.height(8.dp))
-
-            Text(
-                text = content.url,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-
-            Spacer(modifier = Modifier.height(24.dp))
 
             Button(
                 onClick = onOpenClicked,
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Text("원본 열기")
+                Text("원본 영상 보기")
             }
 
             Spacer(modifier = Modifier.height(8.dp))
@@ -180,15 +207,6 @@ private fun DetailContent(
     }
 }
 
-private fun ContentType.displayName(): String = when (this) {
-    ContentType.YOUTUBE -> "YouTube"
-    ContentType.INSTAGRAM -> "Instagram"
-    ContentType.NAVER_MAP -> "네이버지도"
-    ContentType.GOOGLE_MAP -> "구글맵"
-    ContentType.COUPANG -> "쿠팡"
-    ContentType.WEB -> "웹"
-}
-
 @Preview(showBackground = true)
 @Composable
 private fun DetailPreview() {
@@ -197,12 +215,15 @@ private fun DetailPreview() {
             state = DetailScreen.State(
                 content = SavedContent(
                     id = "1",
-                    title = "맛있는 레스토랑 추천",
-                    url = "https://map.naver.com/v5/entry/place/12345",
-                    contentType = ContentType.NAVER_MAP,
+                    title = "초간단 파스타 레시피",
+                    url = "https://youtube.com/shorts/abc123",
+                    contentType = ContentType.YOUTUBE,
                     thumbnailUrl = null,
-                    description = "강남에서 가장 맛있는 파스타를 먹을 수 있는 레스토랑입니다.",
+                    description = null,
                     createdAt = Instant.now(),
+                    summary = "올리브오일과 마늘만으로 만드는 10분 파스타 레시피",
+                    category = ShortsCategory.FOOD.name,
+                    transcript = "안녕하세요 오늘은 초간단 파스타를 만들어 볼 거예요...",
                 ),
             ),
         )

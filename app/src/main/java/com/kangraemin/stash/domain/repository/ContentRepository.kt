@@ -11,4 +11,6 @@ interface ContentRepository {
     suspend fun delete(id: String)
     suspend fun deleteAll()
     fun searchByKeyword(query: String): Flow<List<SavedContent>>
+    fun getByCategory(category: String): Flow<List<SavedContent>>
+    suspend fun getCount(): Int
 }

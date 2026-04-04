@@ -6,7 +6,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import com.kangraemin.stash.domain.model.ContentType
 import com.kangraemin.stash.domain.model.SavedContent
 import com.kangraemin.stash.domain.repository.ContentRepository
 import com.kangraemin.stash.features.detail.DetailScreen
@@ -34,7 +33,7 @@ class HomePresenter @AssistedInject constructor(
     @Composable
     override fun present(): HomeScreen.State {
         var contents by remember { mutableStateOf<List<SavedContent>>(emptyList()) }
-        var selectedFilter by remember { mutableStateOf<ContentType?>(null) }
+        var selectedCategory by remember { mutableStateOf<String?>(null) }
         var error by remember { mutableStateOf<String?>(null) }
 
         LaunchedEffect(Unit) {
@@ -46,14 +45,14 @@ class HomePresenter @AssistedInject constructor(
         }
 
         return HomeScreen.State(
-            contents = selectedFilter?.let { filter ->
-                contents.filter { it.contentType == filter }
+            contents = selectedCategory?.let { category ->
+                contents.filter { it.category == category }
             } ?: contents,
-            selectedFilter = selectedFilter,
+            selectedCategory = selectedCategory,
             error = error,
         ) { event ->
             when (event) {
-                is HomeScreen.Event.OnFilterSelected -> selectedFilter = event.type
+                is HomeScreen.Event.OnCategorySelected -> selectedCategory = event.category
                 is HomeScreen.Event.OnContentClicked -> {
                     navigator.goTo(DetailScreen(event.content.id))
                 }
