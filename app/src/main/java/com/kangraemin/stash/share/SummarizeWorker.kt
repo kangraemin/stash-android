@@ -40,6 +40,12 @@ class SummarizeWorker @AssistedInject constructor(
             return Result.success()
         }
 
+        // 서버 주소가 설정되지 않은 빌드는 요약하지 않고, 자막과 기기 ID도 보내지 않는다.
+        if (BuildConfig.SUMMARIZE_API_URL.isBlank()) {
+            contentRepository.update(content.copy(category = ShortsCategory.OTHER.name))
+            return Result.success()
+        }
+
         if (!usageLimitRepository.canSummarizeToday()) {
             contentRepository.update(content.copy(category = ShortsCategory.OTHER.name))
             return Result.success()
@@ -82,7 +88,7 @@ class SummarizeWorker @AssistedInject constructor(
                 val json = JSONObject(responseBody)
                 SummarizeResult(
                     summary = json.optString("summary", ""),
-                    category = json.optString("category", ShortsCategory.OTHER.name),
+                    category = ShortsCategory.fromServer(json.optString("category")).name,
                 )
             }
         }.getOrNull()

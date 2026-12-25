@@ -56,10 +56,8 @@ flowchart LR
 
 ## 지금 안 되는 것
 
-- **자동 처리 연결이 빠져 있어요.** 제목·자막·요약 작업은 Hilt로 만든 Worker인데, 앱에 이를 만들어 줄 `HiltWorkerFactory` 설정이 없어요. 이 설정을 넣기 전에는 공유한 쇼츠가 주소만 저장돼요.
 - **AI 모델 파일이 없어요.** `all-MiniLM-L6-v2.onnx`와 `vocab.txt`를 `app/src/main/assets/`에 직접 넣어야 뜻으로 찾는 검색이 돼요. 없으면 단어 검색만 해요.
-- **요약 서버 주소가 응답하지 않아요.** `app/build.gradle.kts`에 적힌 기본 주소는 2026-12-25에 확인했을 때 404였어요. [stash-server](https://github.com/kangraemin/stash-server)를 직접 띄우고 `SUMMARIZE_API_URL`을 바꿔야 해요.
-- **카테고리 이름이 서버와 달라요.** 서버는 `맛집`처럼 한글로 답하는데 앱은 `FOOD` 같은 영문 이름으로 비교해요. 그래서 요약이 돼도 카드에는 모두 "기타"로 보이고, 카테고리로 걸러도 나오지 않아요.
+- **요약 서버는 직접 띄워야 해요.** 기본 주소가 비어 있어 그대로 빌드하면 요약하지 않고, 자막과 기기 구분 값도 보내지 않아요. [stash-server](https://github.com/kangraemin/stash-server)를 띄우고 `SUMMARIZE_API_URL`에 그 주소를 넣으세요.
 - **쇼츠만 저장돼요.** 인스타그램, 네이버 지도, 쿠팡 주소를 구분하고 여는 코드는 있지만 공유 단계에서 쇼츠가 아니면 받지 않아요.
 
 뜻으로 찾는 검색은 휴대폰 안에서 하지만, 요약할 때는 자막과 무작위로 만든 기기 구분 값을 요약 서버로 보내요.
@@ -76,9 +74,9 @@ JDK 17과 Android SDK 35가 필요해요. Android 8.0(API 26) 이상에서 돌�
 | 설정 | 위치 | 없으면 |
 |---|---|---|
 | `REVENUECAT_API_KEY` | Gradle 속성(`-P` 또는 `~/.gradle/gradle.properties`) | 구독 구매를 할 수 없어요 |
-| `SUMMARIZE_API_URL` | `app/build.gradle.kts` | 요약이 되지 않아요 |
+| `SUMMARIZE_API_URL` | Gradle 속성(`-P` 또는 `~/.gradle/gradle.properties`). `https://…/api/summarize` | 요약 기능이 꺼져요 |
 
-단위 테스트는 파일 13개에 101개가 있어요. 주소 구분, 원본 열기, 유사도 계산, 화면별 로직을 확인해요.
+단위 테스트는 파일 14개에 103개가 있어요. 주소 구분, 원본 열기, 유사도 계산, 화면별 로직을 확인해요.
 
 ## 구조
 

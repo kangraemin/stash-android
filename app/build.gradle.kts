@@ -21,7 +21,8 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        buildConfigField("String", "SUMMARIZE_API_URL", "\"https://stash-api.vercel.app/api/summarize\"")
+        // 요약 서버 주소. 비워 두면 요약 기능이 꺼지고 아무것도 보내지 않는다. (-PSUMMARIZE_API_URL=... 또는 ~/.gradle/gradle.properties)
+        buildConfigField("String", "SUMMARIZE_API_URL", "\"${findProperty("SUMMARIZE_API_URL") ?: ""}\"")
         buildConfigField("String", "REVENUECAT_API_KEY", "\"${findProperty("REVENUECAT_API_KEY") ?: "placeholder_key"}\"")
     }
 
